@@ -1,0 +1,390 @@
+{
+  "id": 2,
+  "type": "timeseries",
+  "title": "Air temperature (min.,max.,avg.)",
+  "description": "Air temperature (min,max,avg)",
+  "gridPos": {
+    "x": 0,
+    "y": 18,
+    "h": 11,
+    "w": 12
+  },
+  "fieldConfig": {
+    "defaults": {
+      "custom": {
+        "drawStyle": "line",
+        "lineInterpolation": "smooth",
+        "barAlignment": 0,
+        "barWidthFactor": 0.6,
+        "lineWidth": 2,
+        "fillOpacity": 0,
+        "gradientMode": "scheme",
+        "spanNulls": 660000,
+        "insertNulls": false,
+        "showPoints": "never",
+        "pointSize": 5,
+        "stacking": {
+          "mode": "none",
+          "group": "A"
+        },
+        "axisPlacement": "auto",
+        "axisLabel": "",
+        "axisColorMode": "text",
+        "axisBorderShow": false,
+        "scaleDistribution": {
+          "type": "linear"
+        },
+        "axisCenteredZero": false,
+        "hideFrom": {
+          "tooltip": false,
+          "viz": false,
+          "legend": false
+        },
+        "thresholdsStyle": {
+          "mode": "off"
+        },
+        "lineStyle": {
+          "fill": "solid"
+        }
+      },
+      "color": {
+        "mode": "fixed",
+        "fixedColor": "#ff001ef7"
+      },
+      "mappings": [
+        {
+          "options": {
+            "match": "null",
+            "result": {
+              "index": 1,
+              "text": "N/A"
+            }
+          },
+          "type": "special"
+        }
+      ],
+      "thresholds": {
+        "mode": "absolute",
+        "steps": [
+          {
+            "color": "transparent",
+            "value": null
+          }
+        ]
+      },
+      "decimals": 1,
+      "displayName": "Air temperature (max.)",
+      "links": [],
+      "unit": "celsius"
+    },
+    "overrides": [
+      {
+        "matcher": {
+          "id": "byName",
+          "options": "min_temp"
+        },
+        "properties": [
+          {
+            "id": "color",
+            "value": {
+              "fixedColor": "super-light-red",
+              "mode": "fixed"
+            }
+          },
+          {
+            "id": "custom.lineWidth",
+            "value": 1
+          },
+          {
+            "id": "displayName",
+            "value": "Air temperature (min.)"
+          }
+        ]
+      },
+      {
+        "matcher": {
+          "id": "byName",
+          "options": "avg_temp"
+        },
+        "properties": [
+          {
+            "id": "color",
+            "value": {
+              "fixedColor": "light-red",
+              "mode": "fixed"
+            }
+          },
+          {
+            "id": "custom.lineWidth",
+            "value": 1
+          },
+          {
+            "id": "displayName",
+            "value": "Air temperature (avg.)"
+          }
+        ]
+      }
+    ]
+  },
+  "transparent": true,
+  "pluginVersion": "12.0.1",
+  "targets": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "000000012"
+      },
+      "editorMode": "code",
+      "format": "time_series",
+      "group": [],
+      "hide": false,
+      "metricColumn": "none",
+      "rawQuery": true,
+      "rawSql": "SELECT\r\n    $__timeGroup(o.result_time, $__interval, NULL),\r\n    CASE \r\n        WHEN MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        ELSE MAX(CASE WHEN d.name = 'Air temperature (max.)' THEN round(o.result::numeric, 3) END)\r\n    END AS max_temp,\r\n    CASE \r\n        WHEN MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        ELSE AVG(CASE WHEN d.name = 'Air temperature (avg.)' THEN round(o.result::numeric, 3) END)\r\n    END AS avg_temp,\r\n    CASE \r\n        WHEN MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        ELSE MIN(CASE WHEN d.name = 'Air temperature (min.)' THEN round(o.result::numeric, 3) END)\r\n    END AS min_temp\r\nFROM\r\n    sensorthings_observation o\r\nINNER JOIN\r\n    sensorthings_datastream d ON o.datastream_id = d.id\r\nWHERE\r\n    $__timeFilter(o.result_time)\r\n    AND d.thing_id = $thing_location\r\n    AND NOT $thing_location = 99\r\n    AND validity_id != 2\r\n    AND d.name IN ('Air temperature (max.)', 'Air temperature (avg.)', 'Air temperature (min.)')\r\nGROUP BY\r\n    1\r\nORDER BY\r\n    1;\r\n",
+      "refId": "E",
+      "select": [
+        [
+          {
+            "params": [
+              "result"
+            ],
+            "type": "column"
+          }
+        ]
+      ],
+      "sql": {
+        "columns": [
+          {
+            "parameters": [],
+            "type": "function"
+          }
+        ],
+        "groupBy": [
+          {
+            "property": {
+              "type": "string"
+            },
+            "type": "groupBy"
+          }
+        ],
+        "limit": 50
+      },
+      "table": "sensorthings_observation",
+      "timeColumn": "created_at",
+      "timeColumnType": "timestamp",
+      "where": [
+        {
+          "name": "$__timeFilter",
+          "params": [],
+          "type": "macro"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "000000012"
+      },
+      "format": "time_series",
+      "group": [],
+      "hide": true,
+      "metricColumn": "none",
+      "rawQuery": true,
+      "rawSql": "select $__timeGroup(o.result_time, $__interval,NULL), \nd.name as metric,\nmax(case when validity_id = 2\n  --OR $thing_location = 26 AND o.result_time BETWEEN '2023-02-20T00:00:00.000Z' AND '2023-08-04T00:00:00.000Z' /*Comportamiento extraño del sensor Malpaso*/\n  then null else round(o.result::numeric, 3) end) as result\nfrom sensorthings_observation o\ninner join sensorthings_datastream d on o.datastream_id = d.id\nwhere $__timeFilter(o.result_time)\nand d.thing_id = $thing_location\nand d.name = 'Air temperature (max.)'\ngroup by 1, 2\norder by 1",
+      "refId": "C",
+      "select": [
+        [
+          {
+            "params": [
+              "result"
+            ],
+            "type": "column"
+          }
+        ]
+      ],
+      "table": "sensorthings_observation",
+      "timeColumn": "created_at",
+      "timeColumnType": "timestamp",
+      "where": [
+        {
+          "name": "$__timeFilter",
+          "params": [],
+          "type": "macro"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "000000012"
+      },
+      "format": "time_series",
+      "group": [],
+      "hide": true,
+      "metricColumn": "none",
+      "rawQuery": true,
+      "rawSql": "select $__timeGroup(o.result_time, $__interval,NULL), \r\nd.name as metric,\r\navg(case when (validity_id = 2 AND $thing_location != 57) \r\n  --OR $thing_location = 26 AND o.result_time BETWEEN '2023-02-20T00:00:00.000Z' AND now () /*Comportamiento extraño del sensor Malpaso*/\r\n  then null else round(o.result::numeric, 3) end) as result\r\nfrom sensorthings_observation o \r\ninner join sensorthings_datastream d on o.datastream_id = d.id\r\nwhere $__timeFilter(o.result_time)\r\nand d.thing_id = $thing_location\r\nand d.name = 'Air temperature (avg.)'\r\ngroup by 1, 2\r\norder by 1",
+      "refId": "B",
+      "select": [
+        [
+          {
+            "params": [
+              "result"
+            ],
+            "type": "column"
+          }
+        ]
+      ],
+      "table": "sensorthings_observation",
+      "timeColumn": "created_at",
+      "timeColumnType": "timestamp",
+      "where": [
+        {
+          "name": "$__timeFilter",
+          "params": [],
+          "type": "macro"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "000000012"
+      },
+      "format": "time_series",
+      "group": [],
+      "hide": true,
+      "metricColumn": "none",
+      "rawQuery": true,
+      "rawSql": "select $__timeGroup(o.result_time, $__interval,NULL), \r\nd.name as metric,\r\nmin(case when (validity_id = 2 AND $thing_location != 57) \r\n--OR $thing_location = 25 AND o.result_time BETWEEN '2023-02-20T00:00:00.000Z' AND '2023-04-10T00:00:00.000Z' /*Comportamiento extraño del sensor Vega San Mateo*/\r\n--OR $thing_location = 26 AND o.result_time BETWEEN '2023-02-20T00:00:00.000Z' AND now () /*Comportamiento extraño del sensor Malpaso*/\r\nOR o.result <= 0\r\nthen null else round(o.result::numeric, 3) end) as result\r\nfrom sensorthings_observation o\r\ninner join sensorthings_datastream d on o.datastream_id = d.id\r\nwhere $__timeFilter(o.result_time)\r\nand d.thing_id = $thing_location\r\nand d.name = 'Air temperature (min.)'\r\ngroup by 1, 2\r\norder by 1",
+      "refId": "A",
+      "select": [
+        [
+          {
+            "params": [
+              "result"
+            ],
+            "type": "column"
+          }
+        ]
+      ],
+      "table": "sensorthings_observation",
+      "timeColumn": "created_at",
+      "timeColumnType": "timestamp",
+      "where": [
+        {
+          "name": "$__timeFilter",
+          "params": [],
+          "type": "macro"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "000000012"
+      },
+      "format": "time_series",
+      "group": [],
+      "hide": true,
+      "metricColumn": "none",
+      "rawQuery": true,
+      "rawSql": "SELECT\r\n    $__timeGroup(o.result_time, $__interval, NULL),\r\n    CASE \r\n        WHEN MAX(o.result) - MIN(o.result) >= 4 OR AVG(o.result) <-1 THEN NULL\r\n        ELSE MAX(CASE WHEN d.name = 'Air temperature (max.)' THEN \r\n            CASE WHEN validity_id = 2 AND $thing_location != 57 THEN NULL ELSE round(o.result::numeric, 3) END \r\n        END)\r\n    END AS max_temp,\r\n    CASE \r\n        WHEN MAX(o.result) - MIN(o.result) >= 4 OR AVG(o.result) <-1 THEN NULL\r\n        ELSE AVG(CASE WHEN d.name = 'Air temperature (avg.)' THEN \r\n            CASE WHEN validity_id = 2 AND $thing_location != 57 THEN NULL ELSE round(o.result::numeric, 3) END \r\n        END)\r\n    END AS avg_temp,\r\n    CASE \r\n        WHEN MAX(o.result) - MIN(o.result) >= 4 OR AVG(o.result) <-1 THEN NULL\r\n        ELSE MIN(CASE WHEN d.name = 'Air temperature (min.)' THEN \r\n            CASE WHEN validity_id = 2 AND $thing_location != 57 THEN NULL ELSE round(o.result::numeric, 3) END \r\n        END)\r\n    END AS min_temp\r\nFROM\r\n    sensorthings_observation o\r\nINNER JOIN\r\n    sensorthings_datastream d ON o.datastream_id = d.id\r\nWHERE\r\n    $__timeFilter(o.result_time)\r\n    AND d.thing_id = $thing_location\r\n    AND NOT $thing_location = 25 -- Incidencia en la estación de la Vega de San Mateo problema eléctrico en la estación que afecta a las mediciones\r\n    AND d.name IN ('Air temperature (max.)', 'Air temperature (avg.)', 'Air temperature (min.)')\r\nGROUP BY\r\n    1\r\nORDER BY\r\n    1;",
+      "refId": "D",
+      "select": [
+        [
+          {
+            "params": [
+              "result"
+            ],
+            "type": "column"
+          }
+        ]
+      ],
+      "table": "sensorthings_observation",
+      "timeColumn": "created_at",
+      "timeColumnType": "timestamp",
+      "where": [
+        {
+          "name": "$__timeFilter",
+          "params": [],
+          "type": "macro"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "000000012"
+      },
+      "editorMode": "code",
+      "format": "time_series",
+      "group": [],
+      "hide": true,
+      "metricColumn": "none",
+      "rawQuery": true,
+      "rawSql": "WITH wind_check AS (\r\n    SELECT\r\n        $__timeGroup(o.result_time, $__interval) AS time_group,\r\n        --MAX(CASE WHEN d.name = 'Wind direction (avg.)' AND o.result BETWEEN 22.5 AND 67.5 or d.name = 'Wind direction (avg.)' AND o.result BETWEEN 292.5 AND 337.5 THEN 1 ELSE 0 END) AS wind_direction_flag\r\n        MAX(CASE WHEN d.name = 'Wind speed (max.)' AND o.result > 8 THEN 1 ELSE 0 END) AS wind_speed_flag\r\n    FROM\r\n        sensorthings_observation o\r\n    INNER JOIN\r\n        sensorthings_datastream d ON o.datastream_id = d.id\r\n    WHERE\r\n        $__timeFilter(o.result_time)\r\n        AND d.thing_id = $thing_location\r\n        --AND d.name = 'Wind direction (avg.)'\r\n        AND d.name = 'Wind speed (max.)'\r\n    GROUP BY\r\n        time_group\r\n)\r\nSELECT \r\n    $__timeGroup(o.result_time, $__interval) AS \"time\",\r\n    CASE \r\n        --WHEN wc.wind_direction_flag = 0 OR MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        WHEN wc.wind_speed_flag = 0 OR MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        ELSE MAX(CASE WHEN d.name = 'Air temperature (max.)' THEN round(o.result::numeric, 3) END)\r\n    END AS max_temp,\r\n    CASE \r\n        --WHEN wc.wind_direction_flag = 0 OR MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        WHEN wc.wind_speed_flag = 0 OR MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        ELSE AVG(CASE WHEN d.name = 'Air temperature (avg.)' THEN round(o.result::numeric, 3) END)\r\n    END AS avg_temp,\r\n    CASE \r\n        --WHEN wc.wind_direction_flag = 0 OR MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        WHEN wc.wind_speed_flag = 0 OR MAX(o.result) - MIN(o.result) >= 4 OR MIN(o.result) < 0 THEN NULL\r\n        ELSE MIN(CASE WHEN d.name = 'Air temperature (min.)' THEN round(o.result::numeric, 3) END)\r\n    END AS min_temp\r\nFROM\r\n    sensorthings_observation o\r\nINNER JOIN\r\n    sensorthings_datastream d ON o.datastream_id = d.id\r\nLEFT JOIN\r\n    wind_check wc ON $__timeGroup(o.result_time, $__interval) = wc.time_group\r\nWHERE\r\n    $__timeFilter(o.result_time)\r\n    AND d.thing_id = $thing_location\r\n    AND d.name IN ('Air temperature (max.)', 'Air temperature (avg.)', 'Air temperature (min.)')\r\nGROUP BY\r\n    \"time\", wc.wind_speed_flag --wc.wind_direction_flag\r\nORDER BY\r\n    \"time\";\r\n",
+      "refId": "F",
+      "select": [
+        [
+          {
+            "params": [
+              "result"
+            ],
+            "type": "column"
+          }
+        ]
+      ],
+      "sql": {
+        "columns": [
+          {
+            "parameters": [],
+            "type": "function"
+          }
+        ],
+        "groupBy": [
+          {
+            "property": {
+              "type": "string"
+            },
+            "type": "groupBy"
+          }
+        ],
+        "limit": 50
+      },
+      "table": "sensorthings_observation",
+      "timeColumn": "created_at",
+      "timeColumnType": "timestamp",
+      "where": [
+        {
+          "name": "$__timeFilter",
+          "params": [],
+          "type": "macro"
+        }
+      ]
+    }
+  ],
+  "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "000000012"
+  },
+  "interval": "10m",
+  "options": {
+    "tooltip": {
+      "mode": "multi",
+      "sort": "none",
+      "hideZeros": false
+    },
+    "legend": {
+      "showLegend": true,
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+        "min",
+        "max",
+        "mean",
+        "lastNotNull"
+      ]
+    }
+  }
+}

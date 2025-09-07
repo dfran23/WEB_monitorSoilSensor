@@ -1,0 +1,519 @@
+﻿深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+CWT Soil sensor (NPK type) manual 
+
+ 
+
+Soil parameters measuring 
+
+Temperature  Measuring range: -40℃-80℃ 
+ Accuracy: ±0.5℃ (25℃) 
+
+ 
+ Long-term stability: ≤0.1%℃/y 
+ Response time: ≤15s 
+
+Humidity  Measuring range: 0-100%RH 
+ Accuracy: 3% within 0-50%, 5% within 50-100% 
+
+ 
+ Long-term stability: ≤1%RH/y 
+ Response time: ≤4s 
+
+Conductivity (EC)  Measuring range: 0-20000us/cm 
+ Accuracy: 0-10000 us/cm range is ±3%; 10000-20000 us/cm range is ±5% 
+
+ 
+ Long-term stability: ≤1%uS/cm 
+ Response time: ≤1s 
+
+PH  Measuring range: 3-9 PH 
+ Accuracy: ±0.3PH 
+
+ 
+ Long-term stability: ≤5%/year 
+ Response time: ≤10S 
+
+Nitrogen 
+ Measuring range: 1-2999 mg/kg(mg/L) 
+
+Phosphorus  Resolution：1 mg/kg(mg/L) 
+
+Potassium   Response time: ＜1S 
+
+Reminder 
+The measurement of NPK adopts the general rapid detection method, so there are certain errors, Use with 
+caution for planting reference. 
+However, the sensor supports the function of writing NPK data. You can use standard instruments to 
+measure NPK then write in to provide data for monitoring system. 
+
+ 
+
+Specification 
+
+Power supply DC4.5-30V 
+
+Max Power consumption 0.5W@24V DC 
+
+Protection class IP68, long-term immersion in water use 
+
+Cable length 2M 
+
+Operating environment -40℃-80℃ 
+
+Overall dimensions 45 * 15 * 123mm 
+
+ 
+
+Page: 1                                                                                        Version: V1.4 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+Size 
+
+ 
+
+Wiring 
+
+Cable color description 
+
+Brown Power +  (DC5-30V) 
+
+black Power - 
+
+Yellow/Green RS485 A+ 
+
+blue RS485 B- 
+
+ 
+
+ 
+
+Measuring range 
+
+φ=5cm 
+
+ 
+
+ 
+
+Page: 2                                                                                        Version: V1.4 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+Installation 
+
+ 
+
+ 
+RS485 communication 
+Default device address is 1, RS485 Default parameters: 4800,n,8,1 
+
+Register map: 
+
+Read status registers, read function code: 0x30 
+
+Register PLC 
+Number 
+
+address Address meaning content remark 
+of bytes 
+
+(Hex) (decimal) 
+
+0000 40001 Humidity 2 0.1%RH read 
+
+0001 40002 Temperature 2 0.1℃ read 
+
+0002 40003 Conductivity 2 1 us/cm read 
+
+0003 40004 PH 2 0.1 read 
+
+0004 40005 Nitrogen (N) 2 1 mg/kg read / write 
+
+0005 40006 Phosphorus (P) 2 1 mg/kg read / write 
+
+0006 40007 Potassium (K) 2 1 mg/kg read / write 
+
+0007 40008 Salinity 2 1 mg/L read 
+
+0008 40009 TDS 2 1 mg/L read 
+
+0022 40035 Conductivity factor 2 0-100 correspond read / write 
+
+to 0.0%-10.0% 
+
+Default 0.0% 
+
+Page: 3                                                                                        Version: V1.4 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+0023 40036 Salinity factor 2 0-100 correspond read / write 
+
+to 0.00-1.00 
+
+Default 55 (0.55) 
+
+0024 40037 TDS factor 2 0-100 correspond read / write 
+
+to 0.00-1.00 
+
+Default 50 (0.5) 
+
+0050 40081 Temperature offset 2 0.1 read / write 
+
+0051 40082 Humidity offset 2 0.1 read / write 
+
+0052 40083 Conductivity offset 2 1 read / write 
+
+0053 40084 PH offset 2 1 read / write 
+
+04E8 41257 Nitrogen(N) factor high byte  2 real value 
+read / write 
+
+04E9 41258 Nitrogen(N) factor low byte  2 (float) 
+
+04EA 41259 Nitrogen(N) offset 2  read / write 
+
+04F2 41267 Phosphorus(P) factor high byte 2 real value 
+read / write 
+
+04F3 41268 Phosphorus(P) factor low byte 2 (float) 
+
+04F4 41269 Phosphorus(P) offset 2  read / write 
+
+04FC 41277 Potassium(K) factor low byte 2 real value 
+read / write 
+
+04FD 41278 Potassium(K) factor low byte 2 (float) 
+
+04FE 41279 Potassium(K) offset 2  read / write 
+
+Parameters registers, read function code: 0x30, write function code: 0x60 
+
+07D0 42001 Slave ID 2 1-254 read / write 
+
+0: 2400 
+
+1: 4800 
+07D1 42002 baud rate 2 read / write 
+
+2: 9600 
+
+Default 4800 
+
+ 
+
+Factor and offset like the formula 
+Y=AX+B 
+
+Y is reading value 
+X is original value 
+A is factor  
+
+B is offset 
+
+ 
+
+ 
+
+ 
+
+Read 
+
+E.g., Read Humidity, temperature, conductivity, PH, N, P, K together: 
+
+Master sends 
+
+Number Number 
+Start Start Error Error 
+
+Function of of 
+Address Address Address Check Check 
+
+Code Points Points 
+(Hi) (Lo) (Lo) (Hi) 
+
+(Hi) (Lo) 
+
+0x01 0x03 0x00 0x00 0x00 0x07 0x04 0x08 
+
+ 
+
+Page: 4                                                                                        Version: V1.4 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+Sensor responds: 
+
+Error Error 
+Function Number of 
+
+Address humidity temperature conductivity PH N P K Check Check 
+Code byte 
+
+(Lo) (Hi) 
+
+0x01 0x01 0x00 0x00 0x00 0x00 0x00 
+0x01 0x03 0x0E 0x70 0x29 
+
+0xD0 0x4C 0x2C 0x5A 0x20 0x58 0x68 
+
+ 
+
+Temperature: 14C H= 332=> temperature= 33.2℃ 
+
+Humidity: 1D0 H= 464 => humidity= 46.4% 
+
+Conductivity: 2C H= 44 => Conductivity = 44 us/cm 
+
+PH: 5A H= 56 => PH= 9 
+
+Nitrogen (N): 20 H= 56 => N= 32 mg/kg 
+
+Phosphorus (P): 58 H= 56 => P= 88 mg/kg 
+
+Potassium (K): 68 H= 104 => K= 104 mg/kg 
+
+ 
+
+ 
+
+Write Nitrogen (N) 
+
+E.g., write 32 into Nitrogen register, Master sends 
+
+Start Start Error Error 
+Function 
+
+Address Address Address N Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x00 0x04 0x00 0x20 0xC9 0xD3 
+
+ 
+
+Sensor responds: 
+
+Start Start Error Error 
+Function 
+
+Address Address Address N Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x00 0x04 0x00 0x20 0xC9 0xD3 
+
+ 
+
+ 
+
+Write Phosphorus (P) 
+
+E.g., write 88 into Phosphorus register, Master sends 
+
+Start Start Error Error 
+Function 
+
+Address Address Address P Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x00 0x05 0x00 0x58 0x98 0x31 
+
+ 
+
+Sensor responds: 
+
+Start Start Error Error 
+Function 
+
+Address Address Address P Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x00 0x05 0x00 0x58 0x98 0x31 
+
+ 
+
+Page: 5                                                                                        Version: V1.4 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+Write Potassium (K) 
+
+E.g., write 104 into Potassium register, Master sends 
+
+Start Start Error Error 
+Function 
+
+Address Address Address K Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x00 0x06 0x00 0x68 0x68 0x25 
+
+ 
+
+Sensor responds: 
+
+Start Start Error Error 
+Function 
+
+Address Address Address K Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x00 0x06 0x00 0x68 0x68 0x25 
+
+ 
+
+ 
+
+Set slave ID 
+
+E.g., set slave ID=2, Master sends 
+
+Start Start Error Error 
+Function 
+
+Address Address Address ID Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x07 0xD0 0x00 0x02 0x08 0x86 
+
+ 
+
+Sensor responds: 
+
+Start Start Error Error 
+Function 
+
+Address Address Address ID Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x07 0xD0 0x00 0x02 0x08 0x86 
+
+ 
+
+Set baud rate 
+
+E.g., set baud rate to 9600, Master sends 
+
+Start Start Error Error 
+Function 
+
+Address Address Address command Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x07 0xD1 0x00 0x02 0x59 0x46 
+
+ 
+
+Sensor responds: 
+
+Start Start Error Error 
+Function 
+
+Address Address Address command Check Check 
+Code 
+
+(Hi) (Lo) (Lo) (Hi) 
+
+0x01 0x06 0x07 0xD1 0x00 0x02 0x59 0x46 
+
+ 
+
+ 
+
+Page: 6                                                                                        Version: V1.4 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+Enquiry slave ID 
+
+Master sends 
+
+Number Number 
+Start Start Error Error 
+
+Function of of 
+Address Address Address Check Check 
+
+Code Points Points 
+(Hi) (Lo) (Lo) (Hi) 
+
+(Hi) (Lo) 
+
+0xFF 0x03 0x07 0xD0 0x00 0x01 0x91 0x59 
+
+ 
+
+Sensor responds: 
+
+Number Error Error 
+Function 
+
+Address of address Check Check 
+Code 
+
+Points (Lo) (Hi) 
+
+0xFF 0x03 0x02 0x00 0x01 0x50 0x50 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Page: 7                                                                                        Version: V1.4

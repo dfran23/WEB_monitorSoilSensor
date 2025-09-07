@@ -1,0 +1,29 @@
+/* 所有元素取消margin,padding */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* 右侧浮动 */
+
+.right {
+    float: right;
+}
+
+.white {
+    color: white;
+}
+
+
+/* 宽高100% */
+
+html,
+body,
+#app {
+    width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+}

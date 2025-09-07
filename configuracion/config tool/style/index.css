@@ -1,0 +1,201 @@
+html,
+body,
+#app {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 800px;
+    min-height: 640px;
+}
+
+
+/* main高度问题 */
+
+.app-container {
+    height: 100vh;
+}
+
+.el-tabs {
+    height: calc(100% - 2px);
+    /*100%会出现滚动条*/
+}
+
+
+/* .el-tabs--border-card>.el-tabs__content{
+  padding: 0;
+} */
+
+.el-tabs__content {
+    padding: 0;
+    height: calc(100% - 68px);
+    /*padding=15*2,tab-header=38,30+38=68*/
+}
+
+.el-tab-pane {
+    height: 100%;
+    overflow: auto;
+}
+
+.el-header {
+    background-color: lightseagreen;
+    padding: 8px 20px;
+}
+
+.el-footer {
+    border-top: 1px solid lightgray;
+    padding: 0;
+    background-color: gray;
+    color: white;
+    font-size: 14px;
+}
+
+
+/* 适应容器高度 */
+
+.log-area {
+    height: calc(100% - 42px) !important;
+}
+
+.el-textarea__inner {
+    height: calc(100%) !important;
+}
+
+.el-tabs--border-card>.el-tabs__header {
+    background-color: #ececec;
+}
+
+.el-tabs__item.is-active {
+    background-color: lightblue;
+}
+
+.config-item {
+    margin-top: 12px;
+    min-height: 40px;
+    /* border: 1px solid lightgray; */
+}
+
+.config-item .el-link--inner,
+.config-item span {
+    padding-bottom: 3px;
+    color: #606266;
+    font-size: 14px;
+}
+
+.float-right {
+    float: right;
+}
+
+.line-height-number {
+    line-height: 40px;
+}
+
+.img_gray {
+    filter: grayscale(100%);
+}
+
+.app_disable {
+    pointer-events: none;
+    filter: grayscale(100%);
+}
+
+.tool-bar-icon {
+    padding-top: 4px;
+    width: 24px;
+    /*header=48px*/
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.line-height-toolbar {
+    line-height: 30px;
+}
+
+.log {
+    display: flex;
+    flex-direction: column;
+}
+
+.log .el-input,
+.log .el-input-number,
+.log .el-input__inner {
+    padding: 0 0;
+    width: 120px;
+}
+
+.footer-tool-icon {
+    cursor: pointer;
+    width: 24px;
+}
+
+.el-footer .el-col {
+    height: 30px;
+    display: flex;
+    align-items: center;
+}
+
+.el-footer .el-link.el-link--default {
+    color: white;
+}
+
+.log .el-pagination {
+    display: inline-block;
+}
+
+.log-tool {
+    font-size: 13px;
+}
+
+.log-tool-part2 {
+    display: inline-block;
+}
+
+.inline-block {
+    display: inline-block;
+}
+
+.sensor .el-col {
+    margin-bottom: 12px;
+}
+
+.sensor .el-card {
+    background-color: #ececec;
+    color: #606266;
+}
+
+.sensor .el-image {
+    width: 24px;
+}
+
+.sensor .el-card span {
+    font-size: 18px;
+}
+
+.header-tool-bar .el-dropdown,
+.status-bar .el-dropdown {
+    color: #ffffff;
+}
+
+.el-col {
+    overflow: hidden;
+}
+
+/* 出现了横向滚动条加的 */
+.sensor .el-row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.el-footer .el-progress{
+    opacity: 1;
+}
+.el-footer .el-progress-bar__outer{
+    height: 32px !important;
+    border-radius: 0;
+}
+
+
+/* .cmd_send{
+  position: relative;
+  top:-42px;
+} */

@@ -1,0 +1,222 @@
+﻿深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+Soil Parameters 4G Data Logger 
+ 
+
+ 
+
+ 
+
+Features 
+
+1. Soil parameters measuring 
+
+ 
+
+ 
+
+Page: 1                                                                                        Version: V1.0 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+Measuring items Parameters 
+
+Temperature  Measuring range: -40℃-80℃ 
+ Accuracy: ±0.5℃ (25℃) 
+
+ 
+ Long-term stability: ≤0.1%℃/y 
+ Response time: ≤15s 
+
+Humidity  Measuring range: 0-100%RH 
+ Accuracy: 3% within 0-50%, 5% within 50-100% 
+
+ 
+ Long-term stability: ≤1%RH/y 
+ Response time: ≤4s 
+
+Conductivity (EC)  Measuring range: 0-20000us/cm 
+ Accuracy: 0-10000 us/cm range is ±3%; 10000-20000 us/cm range is ±5% 
+
+ 
+ Long-term stability: ≤1%uS/cm 
+ Response time: ≤1s 
+
+PH  Measuring range: 3-9 PH 
+ Accuracy: ±0.3PH 
+
+ 
+ Long-term stability: ≤5%/year 
+ Response time: ≤10S 
+
+Nitrogen 
+ Measuring range: 1-2999 mg/kg(mg/L) 
+
+Phosphorus  Resolution：1 mg/kg(mg/L) 
+
+Potassium   Response time: ＜1S 
+
+Important Reminder 
+The measurement of NPK adopts the general rapid detection method, so there is certain error, Use with 
+caution for planting reference. The existing electronic measuring method cannot accurately measure NPK, 
+the error is big, sensor only show trend of NPK. 
+
+ 
+
+2. Data logging 
+
+ 
+128M memory with large logging capacity. 
+
+Settable data logging interval (1 minute to 24 hour) 
+
+ 
+
+3. 4G communication 
+Inside industry 4G module, TCP/IP connect servers via Static IP address or domain 
+
+Communication protocol: CwtIO 
+
+Settable data uploading interval (1 minute to 24 hour) 
+
+support sleep mode, automatically wake up when transmit data 
+
+Page: 2                                                                                        Version: V1.0 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+ 
+
+ 
+
+4. Low power consumption, Powered by inside battery 
+
+ 
+
+Inside 8000mA rechargeable lithium battery 
+
+If data is sent once every 30 minutes, the battery life can reach 1 year. 
+
+ 
+
+5. Support solar charging 
+
+It can be directly connected to a solar panel for power and charging, don’t need solar charging controller. 
+
+Page: 3                                                                                        Version: V1.0 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+6. IP68 protection 
+
+ 
+IP68 protection, water and dust proof, it can work outdoors all the time. 
+
+ 
+
+7. Support CWT cloud 
+
+ 
+Provide free CWT cloud service, view real-time data on website and APP, support exporting logs  
+
+ 
+
+ 
+
+Basic specifications 
+
+CPU STM32 
+
+Working environment -10℃～55℃，5%～95%RH(non-condensing) 
+
+System RTC Update RTC automatically by NTP or manually 
+
+Memory 128M 
+
+USB Configuration port, connect PC, provide config software 
+
+ 
+ 
+
+Page: 4                                                                                        Version: V1.0 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+TEL：+86-755-26719954 ｜ www.comwintop.com  
+
+External Power supply 12-24V DC 
+
+Consumption 850 uA when standby, 160 mA when data upload 
+Power Inside battery 5000mA rechargeable lithium battery 
+
+Built-in solar charging circuit, directly connect solar panel for 
+Charging 
+
+charging 
+
+ 
+
+ Option1-EU Option2-AU Option3-A Option4-J 
+Options 
+
+LTE-FDD B1/3/5/7/8/20/28 B1/2/3/4/5/7/8/28/66 B2/4/12 B1/B3/B8/B18/B19/B26 
+of 
+
+LTE-TDD B38/40/41 B40  B41 
+4G 
+
+WCDMA B1/5/8 B1/2/4/5/8 B2/4/5 B1/B6/B8/B19 
+frequency 
+
+GSM/EDGE B3/8 B2/3/5/8   
+
+Europe, Middle Australia, New The United Japan 
+East, Africa, Zealand, Latin States, 
+
+4G working Area 
+Korea, Thailand, America, Taiwan Canada 
+Southeast Asia 
+
+4G TCP/IP connect servers,  
+4G Communication 
+
+protocol CwtIO 
+
+ 
+4g data logger: 146×90×50mm 
+
+Dimension 
+Soil Sensor: 130×45×15mm 
+
+Physical Weight 440G 
+
+Protection IP68 
+
+Installation screw fixing or Portable 
+
+ 
+
+ 
+
+Size 
+
+ 
+ 
+ 
+
+Page: 5                                                                                        Version: V1.0

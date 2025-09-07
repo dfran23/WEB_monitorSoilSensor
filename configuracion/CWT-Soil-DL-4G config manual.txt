@@ -1,0 +1,169 @@
+﻿深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+
+TEL：0755-26719954 ｜ www.comwintop.com  
+
+ 
+
+ 
+
+CWT-Soil-DL-4G  
+
+Configuration manual 
+
+ 
+
+ 
+ 
+
+ 
+
+ 
+1                                                                CWT-Soil-DL-4G configuration manual \\\ V1.1 
+ 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+
+TEL：0755-26719954 ｜ www.comwintop.com  
+
+1 CONNECT DEVICE TO CONFIG TOOL 
+
+Step 
+
+1. Install USB driver on PC (only windows) 
+
+ 
+2. Open device casing and connect device to PC by type-C USB cable 
+
+ Keep the device in the shut-down state. 
+
+ 
+
+3. Run config tool 
+
+ 
+Switch language  
+
+ 
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+2                                                                CWT-Soil-DL-4G configuration manual \\\ V1.1 
+ 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+
+TEL：0755-26719954 ｜ www.comwintop.com  
+
+4. Connect device 
+
+  
+Turn on device, wait for device to connect 
+
+ 
+ 
+
+ 
+
+2 CONFIGURE PARAMETERS 
+
+2.1 view real time value in “sensor” page 
+
+ 
+ 
+
+ 
+
+ 
+3                                                                CWT-Soil-DL-4G configuration manual \\\ V1.1 
+ 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+
+TEL：0755-26719954 ｜ www.comwintop.com  
+
+2.2 setup system parameters. 
+
+ 
+ 
+
+Non-sleep mode: It is suggested to turn on this mode when configurate device, turn off it 
+
+after configurate for saving power  
+
+ 
+
+Data storage interval：It means how often the device stores data, 1-1440 minutes (one day) 
+
+Device with 128M memory inside (If the data is stored once every minute, device can save data 
+
+for at least 5 years) 
+
+ 
+
+Upload logs interval: It means how often the device send data to server by 4G, it should be 
+
+longer than the data storage interval, The larger this interval time is, the more power-saving the 
+
+device is.  
+
+When device send data to server, all records will be uploaded 
+
+ 
+
+2.3 setup 4G parameters. 
+
+ 
+Generally, there is no need to set the APN, unless the operator mandatory requires it 
+
+ 
+
+ 
+4                                                                CWT-Soil-DL-4G configuration manual \\\ V1.1 
+ 
+ 
+
+
+
+深圳市盈科互动科技有限公司 CWT CO., LIMITED  
+
+TEL：0755-26719954 ｜ www.comwintop.com  
+
+2.4 setup server parameters. 
+
+ 
+ 
+
+Setup server address (domain or IP) and port 
+
+ 
+
+2.5 History data 
+In this page, all records are list out 
+
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+5                                                                CWT-Soil-DL-4G configuration manual \\\ V1.1

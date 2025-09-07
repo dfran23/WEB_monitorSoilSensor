@@ -1,0 +1,11 @@
+Please note that its working temperature is -10 ºC a 55 ºC. 
+Because of built-in lithium battery, it cannot resist high temperatures and low temperatures, 
+must avoid direct sun exposure and put it in a cool place. 
+
+
+
+Charging is only available when the device is switch on. 
+
+
+It can be directly connected to a solar panel for power and charging, don’t need solar charging controller. 
+12V, 6W solar panel is ok.

@@ -1,0 +1,889 @@
+<!doctype html>
+
+<head>
+    <link rel="stylesheet" href="style/element.css">
+    <link rel="stylesheet" href="style/index.css">
+    <script src="js/vue.js"></script>
+    <script src="js/vue-i18n.min.js"></script>
+    <script src="js/lan_cn.js"></script>
+    <script src="js/lan_en.js"></script>
+    <script src="js/lan_ja.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/LanguageTool.js"></script>
+    <script src="js/element.js"></script>
+    <script src="js/sensors.js"></script>
+    <script src="js/browserSerialPort.js"></script>
+    <script src="js/browserFile.js"></script>
+    <script src="js/ymodem.js"></script>
+    <script src="js/hex_tool.js"></script>
+    <script src="js/historyCmd.js"></script>
+    <script src="js/xlsx.full.min.js"></script>
+    <script src="js/tool.pl.js"></script>
+
+    <!-- version:0.1 -->
+    <title>SG10 config tool</title>
+</head>
+
+<body>
+    <div id="app">
+        <el-container class="app-container">
+            <el-header height="48px" class="header-tool-bar">
+                <!-- <el-button size="small" @click="usbClick">USB连接</el-button> -->
+                <el-tooltip :content="$t('main.usbConn')" placement="bottom" effect="light">
+                    <el-image src="images/usb_conn.png" class="usb-icon tool-bar-icon"
+                        :class="{img_gray:!serialPort.isOpen}" @click="usbClick"></el-image>
+                </el-tooltip>
+                <div class="float-right inline-block">
+                    <el-tooltip :content="$t('main.restart')" placement="bottom" effect="light">
+                        <el-image src="images/restart.png" class="tool-bar-icon float-right"
+                            :class="{app_disable:!isWorking}" @click="sendCmd('restart')"></el-image>
+                    </el-tooltip>
+                    <el-tooltip :content="$t('main.syncTime')" placement="bottom" effect="light">
+                        <el-image src="images/sync_time.png" class="tool-bar-icon float-right"
+                            :class="{app_disable:!isWorking}" @click.native="syncTime"></el-image>
+                    </el-tooltip>
+                    <el-tooltip :content="$t('main.refresh')" placement="bottom" effect="light">
+                        <el-image src="images/refresh.png" class="tool-bar-icon float-right"
+                            :class="{img_gray:!serialPort.isOpen}" @click.native="dumps"></el-image>
+                    </el-tooltip>
+                    <el-tooltip :content="$t('main.ATF')" placement="bottom" effect="light">
+                        <el-image src="images/config_reset.png" class="tool-bar-icon float-right" @click.native="atf"
+                            :class="{app_disable:!isWorking}"></el-image>
+                    </el-tooltip>
+                    <!-- Language -->
+                    <el-dropdown class="right white line-height-toolbar" @command="LanguageTool.change">
+                        <span class="el-dropdown-link">
+                            {{$t('main.language')}}
+                            <el-icon class="el-icon--right">
+                                <arrow-down />
+                            </el-icon>
+                        </span>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item command="en">{{$t('en')}}</el-dropdown-item>
+                                <el-dropdown-item command="zh">{{$t('zh')}}</el-dropdown-item>
+                                <el-dropdown-item command="ja">{{$t('ja')}}</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+                </div>
+            </el-header>
+            <el-main>
+                <el-tabs type="border-card" v-model="tabName">
+                    <!-- 传感器数据 -->
+                    <el-tab-pane class="sensor" :label="$t('page.sensor')" name="sensor">
+                        <el-row :gutter="12" v-if="device.sensor">
+                            <el-col :span="6" v-for="r in device.sensor.regs" :key="r.name">
+                                <el-card shadow="always">
+                                    <el-image :src="'images/'+r.icon"></el-image>
+                                    <span>{{r.name}}</span>
+                                    <div class="inline-block float-right">
+                                        <span>{{r.value.toFixed(2)}}</span>
+                                        <span>{{r.unit}}</span>
+                                    </div>
+                                </el-card>
+                            </el-col>
+                        </el-row>
+                    </el-tab-pane>
+                    <!--  -->
+                    <el-tab-pane :label="$t('page.sysConfig')" class="config" :class="{app_disable:!isWorking}">
+                        <div class="config-item">
+                            <span>{{$t('sysConfig.deviceName')}} {{device.config.DeviceName}}
+                                {{device.config.version}}</span>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('sysConfig.notSleep')}}</span>
+                            <el-switch v-model="device.config.NotSleep" active-value="1" inactive-value="0"
+                                class="float-right" @change="saveConfig($event,'NotSleep')">
+                            </el-switch>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('sysConfig.dataSaveInterval')}}</span>
+                            <el-input-number class="float-right" v-model="device.config.WakeTimer"
+                                @change="saveConfig($event,'WakeTimer')" :min="1" :max="1440"
+                                label="分"></el-input-number>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('sysConfig.uploadInterval')}}</span>
+                            <el-input-number class="float-right" v-model="device.config.UploadTimerMin"
+                                @change="saveConfig($event,'UploadTimerMin')" :min="0" label="分"></el-input-number>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('sysConfig.timezone')}}</span>
+                            <el-input-number class="float-right" v-model="device.config.timezone"
+                                @change="saveConfig($event,'timezone')" :min="-12" :max="12"></el-input-number>
+                        </div>
+                        <div class="config-item">
+                            <!-- <el-link href="http://www.all-m2m.com" target="_blank">{{$t('sysConfig.deviceId')}}</el-link> -->
+                            <span>{{$t('sysConfig.deviceId')}}</span>
+                            <el-input v-model="device.config.DeviceId" :placeholder="$t('sysConfig.idLen8')"
+                                @change="saveConfig($event,'DeviceId')">
+                                <template slot="append">{{device.config.DeviceId.length}}</template>
+                            </el-input>
+                        </div>
+                    </el-tab-pane>
+                    <!--  -->
+                    <el-tab-pane v-if="device.modemType=='gsm'" :label="$t('page.gsm')"
+                        :class="{app_disable:!isWorking}">
+                        <div class="config-item">
+                            <span>{{$t('gsm.imei')}} {{device.imei}}</span>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('gsm.apn')}}</span>
+                            <el-input v-model="device.config.Apn" @change="saveConfig($event,'Apn')"></el-input>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('gsm.apnUID')}}</span>
+                            <el-input v-model="device.config.ApnUID" @change="saveConfig($event,'ApnUID')"></el-input>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('gsm.apnPWD')}}</span>
+                            <el-input v-model="device.config.ApnPWD" @change="saveConfig($event,'ApnPWD')"></el-input>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('gsm.note')}}</span>
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane v-if="device.modemType=='wifi'" :label="$t('page.wifi')"
+                        :class="{app_disable:!isWorking}">
+                        <div class="config-item">
+                            <span>{{$t('wifi.name')}}</span>
+                            <el-input v-model="device.config.WifiSsid"
+                                @change="saveConfig($event,'WifiSsid')"></el-input>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('wifi.pwd')}}</span>
+                            <el-input v-model="device.config.WifiPwd" @change="saveConfig($event,'WifiPwd')"></el-input>
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane :label="$t('page.server')" :class="{app_disable:!isWorking}">
+                        <div class="config-item">
+                            <span>{{$t('server.serverAddr')}}</span>
+                            <el-input v-model="device.config.SvrAddr0"
+                                @change="serverParamParse($event,'SvrAddr0')"></el-input>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('server.serverPort')}}</span>
+                            <el-input v-model="device.config.SvrPort0"
+                                @change="saveConfig($event,'SvrPort0')"></el-input>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('server.commProtocolType')}}</span>
+                            <el-select v-model="device.config.commProtocolType" class="float-right"
+                                @change="saveConfig($event,'commProtocolType')">
+                                <el-option v-for="item in $t('server.commProtocolTypeItems')" :key="item.value"
+                                    :label="item.label" :value="item.value">
+                                </el-option>
+                            </el-select>
+                        </div>
+                        <div class="config-item">
+                            <span>{{$t('server.protocolType')}}</span>
+                            <el-select v-model="device.config.protocolType" class="float-right"
+                                @change="saveConfig($event,'protocolType')">
+                                <el-option v-for="item in $t('server.protocolTypeItems')" :key="item.value"
+                                    :label="item.label" :value="item.value">
+                                </el-option>
+                            </el-select>
+                        </div>
+                        <div class="config-item" v-if="device.config.commProtocolType==1">
+                            <div>
+                                <span>{{$t('server.httpUrl')}}</span>
+                                <el-input v-model="device.config.httpUrl"
+                                    @change="saveConfig($event,'httpUrl')"></el-input>
+                            </div>
+                        </div>
+                        <!-- mqtt  -->
+                        <div v-if="device.config.commProtocolType==2">
+                            <div class="config-item">
+                                <span>{{$t('server.mqttClientId')}}</span>
+                                <el-input v-model="device.config.mqttClientId" :placeholder="device.imei || 'cid'"
+                                    @change="saveConfig($event,'mqttClientId')"></el-input>
+                            </div>
+                            <div class="config-item">
+                                <span>{{$t('server.mqttUsername')}}</span>
+                                <el-input v-model="device.config.mqttUsername"
+                                    @change="saveConfig($event,'mqttUsername')"></el-input>
+                            </div>
+                            <div class="config-item">
+                                <span>{{$t('server.mqttPassword')}}</span>
+                                <el-input v-model="device.config.mqttPassword"
+                                    @change="saveConfig($event,'mqttPassword')"></el-input>
+                            </div>
+                            <div class="config-item">
+                                <span>{{$t('server.mqttPubTopic')}}</span>
+                                <el-input v-model="device.config.mqttPubTopic"
+                                    @change="saveConfig($event,'mqttPubTopic')"></el-input>
+                            </div>
+                        </div>
+                        <!-- json -->
+                        <div class="config-item" v-if="device.config.protocolType==0">
+                            <el-collapse @change="device.jsonFormatShowName='1'" accordion style="pointer-events:auto">
+                                <el-collapse-item :title="$t('server.jsonDataFormatDesc')" name="1">
+                                    <el-descriptions :column="1" border>
+                                        <el-descriptions-item :label="$t('server.example')">
+                                            {{$t('server.jsonDataDemo')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="id">
+                                            {{$t('server.idDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="IMEI">
+                                            {{$t('server.imeiDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="time">
+                                            {{$t('server.timeDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="humidity">
+                                            {{$t('server.humidityDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="temperature">
+                                            {{$t('server.temperatureDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="EC">
+                                            {{$t('server.ecDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="PH">
+                                            {{$t('server.phDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="N">
+                                            {{$t('server.nDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="P">
+                                            {{$t('server.pDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="K">
+                                            {{$t('server.kDesc')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item label="power">
+                                            {{$t('server.powerDesc')}}
+                                        </el-descriptions-item>
+                                    </el-descriptions>
+                                </el-collapse-item>
+                            </el-collapse>
+                        </div>
+                        <div class="config-item" v-if="device.config.protocolType==1">
+                            <el-collapse @change="device.jsonFormatShowName='1'" accordion style="pointer-events:auto">
+                                <el-collapse-item :title="$t('server.cwtioDataFormatDesc')" name="1">
+                                    <el-descriptions :column="1" border>
+                                        <el-descriptions-item :label="$t('server.realtimeData')">
+                                            {{$t('server.cwtioDataDemo')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item :label="$t('server.historyData')">
+                                            {{$t('server.cwtioDataDemoHistory')}}
+                                        </el-descriptions-item>
+                                        <el-descriptions-item>
+                                            {{$t('server.cwtioDataTip')}}
+                                        </el-descriptions-item>
+                                    </el-descriptions>
+                                </el-collapse-item>
+                            </el-collapse>
+                        </div>
+                    </el-tab-pane>
+                    <!--  -->
+                    <el-tab-pane class="log" :label="$t('page.history')">
+                        <div class="log-tool" :class="{app_disable:!isWorking}">
+                            <el-pagination @current-change="logQueryPage" :current-page.sync="log.currentPage"
+                                :page-size="log.queryCount" layout="total, prev, pager, next, jumper"
+                                :total="log.logCount">
+                            </el-pagination>
+                            <div class="log-tool-part2 float-right">
+                                <el-button @click="logQueryPage" size="mini">{{$t('history.query')}}</el-button>
+                                <el-tooltip :content="$t('history.saveToExcelTip')"
+                                    placement="top" effect="light">
+                                    <el-button @click="logSaveToExcelQuery" :disabled="log.logCount==0||log.logSaveQueryCmd.length!=0"
+                                        size="mini">{{$t('history.saveToExcel')}}</el-button>
+                                </el-tooltip>
+                                <el-button @click="logDataClear" size="mini"
+                                    :disabled="log.logCount==0">{{$t('history.clearAllData')}}</el-button>
+                                <el-button @click="formatStorage"
+                                    size="mini">{{$t('history.formatStorage')}}</el-button>
+                            </div>
+                        </div>
+                        <div style="flex: 1;">
+                            <el-table ref="filterTable" :data="log.data" height="100%">
+                                <el-table-column prop="index" width="80" :label="$t('history.index')"></el-table-column>
+                                <el-table-column prop="time" :label="$t('history.date')" sortable width="180"
+                                    column-key="date">
+                                </el-table-column>
+                                <el-table-column v-for="(r,index) in device.sensor.regs" :key="r.name" :label="r.name">
+                                    <!-- 注意不能加slot="header" -->
+                                    <template slot-scope="scope">
+                                        <span>{{scope.row.regs[index]}}</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="state" :label="$t('history.uplodState')" width="110">
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </el-tab-pane>
+                    <!--  -->
+                    <el-tab-pane :label="$t('page.usbLog')" name="usb_log">
+                        <el-input type="textarea" id="usbLog" :autosize="{minRows: 5}" class="log-area"
+                            v-model="usb.log" readonly></el-input>
+                        <el-input :placeholder="$t('usbLog.inputCmd')" class="cmd_send" v-model="usb.sendText"
+                            @keyup.enter.native="sendUserCmd" :readonly="!serialPort.isOpen"
+                            prefix-icon="el-icon-arrow-right" clearable>
+                            <div slot="append">
+                                <el-button v-for="cmd in hisCmd.cmds" @click="sendCmd(cmd)" :key="cmd" type="primary"
+                                    plain>{{cmd}}</el-button>
+                            </div>
+                        </el-input>
+                    </el-tab-pane>
+                    <el-tab-pane :label="$t('page.upgrade')" name="upgrade" v-if="1">
+                        <el-input :placeholder="$t('upgrade.choiceFile')" :disabled="true"
+                            v-model="upgradeFile.fileName" class="input-with-select">
+                            <el-button slot="append" icon="el-icon-document" @click="choiceUpgradeFile"></el-button>
+                            <el-button v-if="upgradeFile.fileName" slot="append"
+                                :icon="ymodem.isWorking()?'el-icon-loading':'el-icon-video-play'"
+                                @click="startUpgrade"></el-button>
+                        </el-input>
+                        <div v-if="ymodem.filePkg.length!=0" class="config-item">
+                            <span>
+                                {{$t('upgrade.fileSize')}}:
+                                <el-tag type="">{{ymodem.fileSize}}</el-tag>
+                            </span>
+                            <span>{{$t('upgrade.filePkgCount')}}:
+                                <el-tag type="success">{{ymodem.filePkg.length}}</el-tag>
+                            </span>
+                            <span>{{$t('upgrade.state')}}
+                                <el-tag type="warning">{{ymodem.stateDesc}}</el-tag>
+                            </span>
+                        </div>
+                        <div v-if="ymodem.state" style="padding-top: 5px;">
+                            <el-progress :text-inside="true" :stroke-width="22" :percentage="ymodem.progress"
+                                status="success"></el-progress>
+                        </div>
+                    </el-tab-pane>
+                </el-tabs>
+            </el-main>
+            <el-footer height=" 32px" class="status-bar">
+                <el-progress v-if="log.logSaveQueryCmd.length!=0" :text-inside="true" :stroke-width="26"
+                    :percentage="operateProgress" status="success"></el-progress>
+                <el-row>
+                    <el-col :span="4">
+                        <div class="grid-content bg-purple">
+                            <el-link
+                                @click="usbClick">{{serialPort.isOpen?$t('main.deviceConn'):$t('main.deviceNotConn')}}</el-link>
+                        </div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="grid-content bg-purple">
+                            {{$t('main.deviceState')}}{{$t('main.workStates.'+device.workStates[parseInt(device.workState)])}}
+                        </div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="grid-content bg-purple">
+                            {{$t('main.netState')}}{{$t('main.netStates.'+device.netStates[parseInt(device.netState)])}}
+                        </div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="grid-content bg-purple-light">
+                            <div>{{$t('main.powerVoltage')}} {{device.powerVoltage}}V</div>
+                        </div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="grid-content bg-purple">{{$t('main.deviceTime')}}{{device.time.substring(0,16)}}
+                        </div>
+                    </el-col>
+                    <el-col :span="4">
+                        <!-- 工具按钮 -->
+                        <div class="grid-content bg-purple-light">
+                            <!--  -->
+                            <div v-if="tabName=='usb_log'">
+                                <el-tooltip :content="$t('main.clearLog')" placement="top" effect="light">
+                                    <el-image src="images/log_clear.png" class="footer-tool-icon float-right"
+                                        @click.native="usb.log=''"></el-image>
+                                </el-tooltip>
+                            </div>
+                            <div v-if="tabName=='sensor'" :class="{app_disable:!isWorking}">
+                                <el-dropdown @command="sensorChange">
+                                    <span class="el-dropdown-link">
+                                        {{$t('main.sensorChoice')}}
+                                        <i class="el-icon-arrow-down el-icon--right"></i>
+                                    </span>
+                                    <el-dropdown-menu slot="dropdown">
+                                        <el-dropdown-item v-for="s in Sensors" :key="s.name" :command="s"
+                                            :icon="s.name==device.sensorName?'el-icon-check':''">{{s.label}}</el-dropdown-item>
+                                    </el-dropdown-menu>
+                                </el-dropdown>
+                            </div>
+                        </div>
+                    </el-col>
+                </el-row>
+            </el-footer>
+        </el-container>
+    </div>
+    <script>
+        const serialPort = new BrowserSerialPort(115200, null);
+        const upgradeFile = new BrowserFile();
+        const ymodem = new Ymodem(serialPort.sendBytes);
+        const i18n = LanguageTool.i18n;
+        //Vue.use(Element Illegal constructor
+        // 在注册Element时设置i18n的处理方法
+        Vue.use(ELEMENT, { i18n: (key, value) => i18n.t(key, value) });
+        const app = new Vue({
+            el: '#app',
+            i18n,
+            data: {
+                LanguageTool,
+                tabName: 'sensor',
+                Sensors,
+                serialPort,
+                upgradeFile,
+                ymodem,
+                hisCmd: new HistoryCmd('SG10HisCmds', 6),    //用户指令历史
+                operateProgress: 0,//进度条
+                device: {
+                    state: '',
+                    time: '',
+                    workState: 0,
+                    workStates: ['shutdown', 'starting', 'deviceInited', 'started', 'dataDetect', 'waitSleep', 'sleep'],
+                    netState: '0',
+                    netStates: ['shutdown', 'requestPowerup', 'starting', 'noSimcard', 'simcardOk', 'started', 'startAndInited', 'startedNoSim', 'registed', 'connectedServer'],
+                    powerVoltage: 0,
+                    sensorName: 'none', //当前选择的传感器名称
+                    sensor: Sensors[0], //当前传感器
+                    regDataRegex: /r(\d{2})/, //r00,r01,...
+                    imei: '',
+                    jsonFormatShow: '1',
+                    modemType: '',
+                    config: {
+                        DeviceName: '',
+                        DeviceId: '',
+                        NotSleep: '0',
+                        WakeTimer: '',
+                        UploadTimerMin: '',
+                        SvrAddr0: '',
+                        SvrPort0: '',
+                        commProtocolType: '0',
+                        protocolType: '0',
+                        httpUrl: '',
+                        timezone: '8',
+                        version: '',
+                        Apn: '',
+                        ApnUID: '',
+                        ApnPWD: '',
+                        WifiSsid: '',
+                        WifiPwd: '',
+                        mqttClientId: '',
+                        mqttUsername: '',
+                        mqttPassword: '',
+                        mqttPubTopic: '',
+                        mqttConnTimeout: '',
+                        mqttQos: '0',
+                        mqttKeepAlive: '',
+                        mqttSubTopic: '',
+                    }
+                },
+                usb: {
+                    linedata: '',
+                    log: '',
+                    sendText: '',
+                },
+                log: {
+                    currentPage: 1,
+                    queryCount: 20,
+                    logCount: 0,
+                    logDataRegex: /log(\d+)/, //log0,log1,...
+                    data: [],
+                    logSaveTimer: null,//记录保存到excel超时定时器
+                    logSaveQueryCmd: '',//保存记录时的查询指令
+                    logSaveData: [],//要保存的记录数据
+                },
+            },
+            computed: {
+                isWorking() {
+                    // 端口打开 && [启动完成,等待休眠)
+                    return this.serialPort.isOpen && this.device.workState >= 3 && this.device.workState < 5;
+                }
+            },
+            watch: {
+                'device.sensorName': {
+                    handler(name, oldname) {
+                        this.device.sensor = this.Sensors.find(s => s.name == name);
+                        // console.log("name:" + name + ";oldname:" + oldname);
+                    }
+                },
+                'device.time': {
+                    handler(t) {
+                        //启动时间年都是2000+0=2000
+                        if (this.device.workState >= 3 && t.startsWith("2000")) this.syncTime();
+                        // 工作状态没有，则说明软件可能是中途启动的
+                        if (this.device.workState == 0) this.dumps();
+                    }
+                }
+            },
+            methods: {
+                // 从指令名称(xxx<index>)中获得序号
+                getCmdHeadIndex(cmdName, regex) {
+                    let match = cmdName.match(regex);
+                    if (match && match.length > 1) {
+                        return parseInt(match[1]);
+                    }
+                    return -1;
+                },
+                // 选择升级文件
+                async choiceUpgradeFile() {
+                    const opts = {
+                        types: [{ description: "Bin", accept: { "Bin/*": [".bin"] } }],
+                        excludeAcceptAllOption: true,
+                        id: "bin", //没有效果
+                        multiple: false,
+                        startIn: "desktop"
+                    };
+                    await this.upgradeFile.ChoiceFile(opts);
+                    if (this.upgradeFile.fileName) {
+                        // console.log(await this.upgradeFile.fileData.arrayBuffer());
+                        const data = new Uint8Array(await this.upgradeFile.fileData.arrayBuffer());
+                        ymodem.LoadFile(this.upgradeFile.fileName, data);
+                    }
+                },
+                async startUpgrade() {
+                    this.usb.linedata = '';
+                    if (!ymodem.isWorking()) {
+                        if (1) {//重新加载文件
+                            this.upgradeFile.fileData = await this.upgradeFile.fileHandler.getFile();
+                            const data = new Uint8Array(await this.upgradeFile.fileData.arrayBuffer());
+                            ymodem.LoadFile(this.upgradeFile.fileName, data);
+                        }
+                        ymodem.Start();
+                    }
+                    else {
+                        ymodem.Stop(YmodemState.None);
+                    }
+                },
+                async executeCmd(cmd) {
+                    let cmds = cmd.split('\n');
+                    try {
+                        cmds.forEach(c => {
+                            c = c.replace('\r', '');
+                            // 关机
+                            if (c === 'PD') {
+                                this.device.workState = 0;
+                            }
+                            // 出现其它数据表示查询记录完成
+                            else if (this.log.logSaveQueryCmd != '' && !cmd.startsWith('$log')) {
+                                this.log.logSaveQueryCmd = '';
+                                clearTimeout(this.log.logSaveTimer);
+                                if (this.log.logSaveData.length > 0) {
+                                    this.logSaveToExcel();
+                                } else {
+                                    this.$message({
+                                        type: 'error',
+                                        message: this.$t('history.logQueryException')
+                                    });
+                                }
+                            }
+                            // 一般是配置
+                            else if (c.startsWith('$') && c.indexOf(' ') != -1) {
+                                let spaceIndex = c.indexOf(' ');
+                                let name = c.substring(c.startsWith('$') ? 1 : 0, spaceIndex);
+                                let val = c.substring(spaceIndex + 1);
+                                let obj = null;
+                                // 配置
+                                if (name in this.device.config) {
+                                    obj = this.device.config;
+                                }
+                                //  
+                                else if (name in this.device) {
+                                    obj = this.device;
+                                }
+                                // 历史记录相关数据 
+                                else if (name.startsWith('log')) {
+                                    // 有这个属性
+                                    if (name in this.log) {
+                                        obj = this.log;
+                                    } else { //无属性
+                                        if (this.log.logDataRegex.test(name)) {
+                                            // log358 {"regs":[45.40,22.00,0.00,0.00,0.00,0.00,0.00],"time":"2000-01-01 00:19:16","state":"U"}
+                                            let index = this.getCmdHeadIndex(name, this.log.logDataRegex);
+                                            let one = JSON.parse(val);
+                                            one.index = index;
+                                            // 序号和长度是匹配的(没有掉数据)
+                                            if (index == this.log.logSaveData.length) {
+                                                this.log.logSaveData.push(one);
+                                                this.operateProgress = Math.floor(index / this.log.logCount * 100);
+                                            }
+                                            // 是当前这一页的数据
+                                            if (index >= (this.log.currentPage - 1) * this.log.queryCount && index < this.log.currentPage * this.log.queryCount) {
+                                                let found = this.log.data.find(obj => obj.index === index);
+                                                if (found) { //这里只修改状态
+                                                    // console.log(found);
+                                                    found.state = one.state;
+                                                } else {
+                                                    this.log.data.push(one);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                // 寄存器
+                                else if (this.device.regDataRegex.test(name)) {
+                                    // 取出序号
+                                    let index = this.getCmdHeadIndex(name, this.device.regDataRegex);
+                                    if (this.device.sensor) { //匹配到了传感器
+                                        if (index >= 0 && index < this.device.sensor.regs.length) {
+                                            this.device.sensor.regs[index].value = parseFloat(val);
+                                        }
+                                    }
+                                }
+                                if (obj != null) {
+                                    if (typeof (obj[name]) === 'number') {
+                                        obj[name] = parseFloat(val);
+                                    } else if (typeof (obj[name]) === 'string') {
+                                        obj[name] = val;
+                                    }
+                                }
+                            } else {
+                                // console.log(c);
+                            }
+                        });
+                    } catch (error) { }
+                },
+                async usbClick(e) {
+                    await this.serialPort.isOpen ? this.serialPort.close() : this.serialPort.open();
+                },
+                // 日志页面的发送
+                async sendUserCmd() {
+                    // 有指令数据
+                    if (this.usb.sendText.length > 0) {
+                        await this.serialPort.sendData(this.usb.sendText);
+                        this.hisCmd.updateLastCmd(this.usb.sendText);
+                        this.usb.sendText = '';
+                    }
+                },
+                async sendCmd(e) {
+                    if (!this.isWorking) return;
+                    if (typeof (e) === 'string') { //change事件
+                        await this.serialPort.sendData(e);
+                        this.usb.sendText = '';
+                    }
+                    else if (e.target != undefined && e.target.name != undefined) {
+                        let name = e.target.name;
+                        let cmd = e.target.value;
+                        if (name.length) cmd = `${e.target.name}=` + cmd; //添加指令名
+                        else e.target.value = ''; //直接发送的内容，发送后清空内容
+                        await this.serialPort.sendData(cmd);
+                    }
+                },
+                // 同步时间
+                async syncTime() {
+                    let t = new Date();
+                    let cmd = `settime=${t.getFullYear()},${t.getMonth() + 1},${t.getDate()},${t.getHours()},${t.getMinutes()},${t.getSeconds()}`;
+                    await this.serialPort.sendData(cmd);
+                    // console.log(t.getFullYear(), t.getMonth(), t.getDay(), t.getHours(), t.getMinutes(), t.getSeconds());
+                },
+                async dumps() {
+                    await this.serialPort.sendData('data_dumps');
+                },
+                async atf() {
+                    this.$confirm(this.$t('main.ATFTip'))
+                        .then(async () => {
+                            await this.serialPort.sendData('ATF');
+                        }).catch(_ => { });
+                },
+                async saveWakeTimer() { },
+                async saveConfig(e, name) {
+                    if (name) {
+                        // console.log(e);
+                        this.sendCmd(`${name}=${e}`);
+                    }
+                },
+                // 服务器参数处理(可能直接复制了端口号)
+                serverParamParse(e, name) {
+                    this.device.config.SvrAddr0 = this.device.config.SvrAddr0.trim();
+                    if (this.device.config.SvrAddr0.indexOf(':') != -1) {
+                        let values = this.device.config.SvrAddr0.split(':');
+                        if (values.length == 2) {
+                            if (this.device.config.SvrAddr0 != values[0]) {
+                                this.device.config.SvrAddr0 = values[0];
+                                this.saveConfig(this.device.config.SvrAddr0, 'svrAddr0');
+                            }
+                            if (this.device.config.SvrPort0 != values[1]) {
+                                this.device.config.SvrPort0 = values[1];
+                                this.saveConfig(this.device.config.SvrPort0, 'svrPort0');
+                            }
+                            return;
+                        }
+                    }
+                    this.saveConfig(e, name);//不特别处理
+                },
+                // 修改传感器
+                async sensorChange(sensor) {
+                    let index = 0;
+                    let cmd = "sensorConfig=sensor_"; //命令标记(用于设备判断参数合法)
+                    cmd += `${sensor.name},${sensor.bps},${sensor.parity},${sensor.databit},${sensor.stopbit};`;
+                    sensor.regs.forEach(reg => {
+                        cmd += `${index++},${reg.slaveAddr},${reg.regAddr},${reg.regType},${reg.valType},${reg.scale},${reg.adj};`;
+                    });
+                    // console.log(cmd);
+                    await this.serialPort.sendData(cmd);
+                },
+                filterTag() { },
+                // 清空日志
+                async logDataClear() {
+                    this.$confirm(this.$t('history.clearAllDataTip'), this.$t('history.warning'), {
+                        confirmButtonText: this.$t('history.confirm'),
+                        cancelButtonText: this.$t('history.cancel'),
+                        type: 'warning'
+                    }).then(async () => {
+                        this.log.data = [];
+                        this.log.logCount = 0;
+                        await this.sendCmd('logClear');
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: this.$t('history.cancelDel')
+                        });
+                    });
+                },
+                logSaveToExcel(data) {
+                    if (data == undefined) data = this.log.logSaveData;
+                    if (data.length > 0) {
+                        // console.log(data[0]);// {"regs": [70.4,28.8,0,0,0,0,0],"time": "2024-07-05 11:38:38","state": "T","index": 0}
+                        // 创建一个工作簿  
+                        var wb = XLSX.utils.book_new();
+                        let titles = { index: this.$t('history.index'), date: this.$t('history.date'), state: this.$t('history.uplodState') }
+                        let regCount = Math.min(data[0].regs.length, this.device.sensor.regs.length);
+                        let regNames = [];
+                        let item = {};
+                        let list = [];
+                        for (let j = 0; j < regCount; j++) regNames[j] = this.device.sensor.regs[j].name;
+                        for (let i = 0; i < data.length; i++) {
+                            item = { [titles.index]: data[i].index, [titles.date]: data[i].time };
+                            for (let j = 0; j < regCount; j++)
+                                item[regNames[j]] = data[i].regs[j];
+                            item[titles.state] = data[i].state;
+                            list.push(item);
+                        }
+                        // 创建一个工作表  
+                        let ws = XLSX.utils.json_to_sheet(list);
+                        let t = Date.now();
+                        let filename = `sg10_logs_${getNowTimeStr().replaceAll(':', '-')}.xlsx`;
+                        // 将工作表添加到工作簿  
+                        XLSX.utils.book_append_sheet(wb, ws, "sheet1");
+                        // 生成xlsx文件并触发下载  
+                        XLSX.writeFile(wb, filename);
+                        this.$message({
+                            type: 'info',
+                            message: this.$t('history.saveAs') + filename
+                        });
+                        this.log.logSaveData = [];
+                    }
+                },
+                async logSaveToExcelQuery() {
+                    this.log.logSaveQueryCmd = `logList=0,${this.log.logCount}`;
+                    await this.serialPort.sendData(this.log.logSaveQueryCmd);
+                    this.log.logSaveTimer = setTimeout(() => {
+                        this.log.logSaveQueryCmd = '';
+                        this.log.logSaveData = [];
+                        this.$message({
+                            type: 'error',
+                            message: this.$t('history.logQueryException')
+                        });
+                        // }, 1 * 60 * 1000);//1分钟测试
+                    }, 10 * 60 * 1000);//10分钟                    
+                },
+                // 格式化存储器
+                async formatStorage() {
+                    this.$confirm(this.$t('history.formatStorageTip'), this.$t('history.warning'), {
+                        confirmButtonText: this.$t('history.confirm'),
+                        cancelButtonText: this.$t('history.cancel'),
+                        type: 'warning'
+                    }).then(async () => {
+                        this.log.data = [];
+                        this.log.logCount = 0;
+                        await this.sendCmd('flashFormat');
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: this.$t('history.cancel')
+                        });
+                    });
+                },
+                async logQueryPage() {
+                    this.log.data.length = 0; //清空数据
+                    if (this.log.logCount > 0) {
+                        let queryCount = this.log.queryCount;
+                        if (this.log.currentPage == Math.ceil(this.log.logCount / this.log.queryCount)) //向上取整
+                        {
+                            // 最后一页可能不足整页的条数
+                            queryCount = this.log.logCount % 20 == 0 ? 20 : this.log.logCount % 20;
+                        }
+                        await this.serialPort.sendData(`logList=${(this.log.currentPage - 1) * 20},${queryCount}`);
+                    }
+                },
+                textAreaScroll(id) {
+                    app.$nextTick(() => {
+                        let textarea = document.getElementById(id);
+                        if (textarea != document.activeElement)
+                            textarea.scrollTop = textarea.scrollHeight;
+                    })
+                },
+                // 参数处理
+                async sg10DataHandler(data) {
+                    // console.log("sg10:" + data);
+                    let newData = new TextDecoder('gbk').decode(data);
+                    if (app.usb.linedata.length > 1024 * 1024) app.usb.linedata = ''; //限制最大长度1M
+                    app.usb.linedata += newData;
+                    if (newData.endsWith('\n')) {
+                        app.usb.log += app.usb.linedata;
+                        this.textAreaScroll('usbLog');
+                        await app.executeCmd(app.usb.linedata);
+                        app.usb.linedata = '';
+                    }
+                },
+                // ymodem时的数据处理
+                async ymodemDataHandler(data) {
+                    // console.log(data);
+                    if (ymodem.state == YmodemState.Wait) {
+                        let newData = new TextDecoder('gbk').decode(data);
+                        if (app.usb.linedata.length > 1024 * 1024) app.usb.linedata = ''; //限制最大长度1M
+                        app.usb.linedata += newData;
+                        // 有行数据
+                        if (app.usb.linedata.indexOf('\n') != -1) {
+                            let lines = app.usb.linedata.split('\n');
+                            app.usb.linedata = newData.endsWith('\n') ? '' : lines.pop();//最后可能不是完整的行数据
+                            lines.forEach(line => {
+                                app.usb.log += line + '\n';
+                                if (line.indexOf("Press 'c' to IAP mode") != -1) {
+                                    app.serialPort.sendData("ccc");
+                                    // app.serialPort.sendData("c");
+                                    app.usb.log += "等待设备回应升级请求";
+                                }
+                                else if (line.indexOf('Please send your ymodem file') != -1 || line.indexOf('ready to upgrade') != -1) {
+                                    app.usb.log += "设备准备就绪";
+                                    ymodem.ChangeState(YmodemState.Ready);
+                                    if (app.usb.linedata.length > 0) ymodem.recvData(new TextEncoder("gbk").encode(app.usb.linedata));
+                                    app.usb.linedata = '';
+                                }
+                            });
+                        }
+                    }
+                    else if (ymodem.state >= YmodemState.Ready) {
+                        ymodem.recvData(data);
+                    }
+                }
+            },
+            mounted() {
+                let lan = localStorage.getItem('user_lan');
+                if (lan) LanguageTool.change(lan);
+                this.serialPort.dataCallback = function (data) {
+                    if (!ymodem.isWorking()) {
+                        // console.log(data);
+                        app.sg10DataHandler(data);
+                    } else {
+                        app.ymodemDataHandler(data);
+                    }
+                }
+                ymodem.msgCallback = function (msg) {
+                    if (msg != undefined && msg.type && msg.data) {
+                        if (msg.type == "error") app.$message(msg.data);
+                        app.usb.log += msg.data + "\r\n";
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

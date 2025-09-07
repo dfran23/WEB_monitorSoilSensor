@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Sensores del Suelo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .chart-box {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .chatbot-box {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        #chatbot-container {
+            flex-grow: 1;
+            /* Aquí irá el código de integración del chatbot */
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background-color: #fafafa;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="title">Monitoreo de Parámetros del Suelo</h1>
+
+    <div class="dashboard-container">
+        
+        <div class="chart-box">
+            <canvas id="soilChart"></canvas>
+        </div>
+
+        <div class="chatbot-box">
+            <h3>Asistente de Datos</h3>
+            <div id="chatbot-container">
+                <p>¡Hola! Soy tu asistente de datos. Pregúntame sobre los parámetros del suelo (ej. "muéstrame la temperatura de la última semana").</p>
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Los datos se obtendrán de Firebase y se almacenarán en estas variables.
+        let labels = []; // Eje X: marcas de tiempo
+        let dataValues = []; // Eje Y: valores del parámetro
+
+        // Configuración inicial del gráfico de Chart.js
+        const ctx = document.getElementById('soilChart').getContext('2d');
+        const soilChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Parámetro 1', // Ejemplo: 'Humedad del Suelo'
+                    data: dataValues,
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Hora del Día'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Valor del Parámetro'
+                        },
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+
+        // ----------------------------------------------------
+        // Lógica para la conexión con Firebase y actualización del gráfico
+        // ----------------------------------------------------
+        
+        // Aquí iría tu código de Firebase para obtener los datos iniciales
+        // Por ejemplo:
+        // firebase.database().ref('datos_sensor').on('value', (snapshot) => {
+        //     const data = snapshot.val();
+        //     labels = [];
+        //     dataValues = [];
+        //
+        //     for (const key in data) {
+        //         labels.push(data[key].timestamp);
+        //         dataValues.push(data[key].valor_parametro);
+        //     }
+        //
+        //     // Actualiza el gráfico con los nuevos datos
+        //     soilChart.data.labels = labels;
+        //     soilChart.data.datasets[0].data = dataValues;
+        //     soilChart.update();
+        // });
+        
+        // Simulación de datos para demostración (reemplázala con tu código de Firebase)
+        function generateSampleData() {
+            labels = ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+            dataValues = [15.70, 15.68, 15.72, 15.65, 15.69, 15.74, 15.67, 15.71, 15.73];
+            
+            soilChart.data.labels = labels;
+            soilChart.data.datasets[0].data = dataValues;
+            soilChart.update();
+        }
+        
+        generateSampleData(); // Carga datos de ejemplo al inicio
+        
+    </script>
+</body>
+</html>
