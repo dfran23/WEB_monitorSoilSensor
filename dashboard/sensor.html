@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Monitoreo de Suelo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="header-title">
+            <h2>Dashboard de Monitoreo de Suelo</h2>
+        </div>
+        <div class="header-right-controls">
+            <div id="header-alert-status"></div>
+            <div class="header-battery-status">
+                <span class="battery-icon">🔋</span>
+                <span id="battery-voltage">-- V</span>
+            </div>
+            <div class="header-last-update">
+                <span>Última actualización:</span>
+                <span id="last-update-timestamp">--</span>
+            </div>
+            <button id="config-btn" class="header-btn">⚙️</button>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        <div class="chart-box" id="temperature-box">
+            <div class="chart-header"><div class="time-filters" id="temperature-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="temperature-chart"></canvas></div>
+            <div class="chart-legend-custom" id="temperature-legend"></div>
+        </div>
+        <div class="chart-box" id="humidity-box">
+            <div class="chart-header"><div class="time-filters" id="humidity-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="humidity-chart"></canvas></div>
+            <div class="chart-legend-custom" id="humidity-legend"></div>
+        </div>
+        <div class="chart-box" id="conductivity-box">
+            <div class="chart-header"><div class="time-filters" id="conductivity-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="conductivity-chart"></canvas></div>
+            <div class="chart-legend-custom" id="conductivity-legend"></div>
+        </div>
+        <div class="chart-box" id="ph-box">
+            <div class="chart-header"><div class="time-filters" id="ph-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="ph-chart"></canvas></div>
+            <div class="chart-legend-custom" id="ph-legend"></div>
+        </div>
+        <div class="chart-box" id="nitrogen-box">
+            <div class="chart-header"><div class="time-filters" id="nitrogen-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="nitrogen-chart"></canvas></div>
+            <div class="chart-legend-custom" id="nitrogen-legend"></div>
+        </div>
+        <div class="chart-box" id="phosphorus-box">
+            <div class="chart-header"><div class="time-filters" id="phosphorus-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="phosphorus-chart"></canvas></div>
+            <div class="chart-legend-custom" id="phosphorus-legend"></div>
+        </div>
+        <div class="chart-box" id="potassium-box">
+            <div class="chart-header"><div class="time-filters" id="potassium-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="potassium-chart"></canvas></div>
+            <div class="chart-legend-custom" id="potassium-legend"></div>
+        </div>
+        <div class="chart-box" id="battery-box">
+            <div class="chart-header"><div class="time-filters" id="battery-time-filters"><button class="time-filter-btn active" data-range="today">Hoy</button><button class="time-filter-btn" data-range="1D">1D</button><button class="time-filter-btn" data-range="5D">5D</button><button class="time-filter-btn" data-range="15D">15D</button><button class="time-filter-btn" data-range="1M">1M</button><button class="time-filter-btn" data-range="6M">6M</button><div class="dropdown"><button class="time-filter-btn" id="more-btn">Más ▼</button><div class="dropdown-content"><button class="time-filter-btn" data-range="1Y">1A</button><button class="time-filter-btn" data-range="2Y">2A</button><button class="time-filter-btn" data-range="5Y">5A</button><button class="time-filter-btn" data-range="10Y">10A</button></div></div></div></div>
+            <div class="chart-canvas-container"><canvas id="battery-chart"></canvas></div>
+            <div class="chart-legend-custom" id="battery-legend"></div>
+        </div>
+        <aside class="chatbot-box">
+            <h3>Asistente de Datos</h3>
+            <div id="chatbot-container"><p>El chatbot estará disponible aquí.</p></div>
+        </aside>
+        <div class="chart-box" id="alerts-panel">
+            <h3>Alertas Recientes</h3>
+            <ul id="alerts-list"></ul>
+        </div>
+    </main>
+
+    <!-- Ventana Modal de Login -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="login-close-btn">&times;</span>
+            <h3>Acceso de Administrador</h3>
+            <p>Por favor, ingrese la contraseña para continuar.</p>
+            <input type="password" id="password-input" placeholder="Contraseña">
+            <button id="login-submit-btn">Ingresar</button>
+            <p id="login-error-msg" class="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- Ventana Modal de Configuración -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="settings-close-btn">&times;</span>
+            <h3>Configurar Rangos de Alerta</h3>
+            <form id="settings-form"></form>
+            <button id="settings-save-btn">Guardar Cambios</button>
+            <button id="change-password-btn">Cambiar Contraseña</button>
+        </div>
+    </div>
+
+    <!-- Ventana Modal de Cambio de Contraseña -->
+    <div id="change-password-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="password-close-btn">&times;</span>
+            <h3>Cambiar Contraseña</h3>
+            <div class="form-group">
+                <label for="old-password-input">Contraseña Antigua</label>
+                <input type="password" id="old-password-input">
+            </div>
+            <div class="form-group">
+                <label for="new-password-input">Nueva Contraseña</label>
+                <input type="password" id="new-password-input">
+            </div>
+            <div class="form-group">
+                <label for="confirm-password-input">Confirmar Nueva Contraseña</label>
+                <input type="password" id="confirm-password-input">
+            </div>
+            <button id="password-submit-btn">Actualizar Contraseña</button>
+            <p id="password-error-msg" class="error-msg"></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
