@@ -3,7 +3,8 @@
 const SUPABASE_URL = 'https://jcpdsgfepwvwidsxhefn.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjcGRzZ2ZlcHd2d2lkc3hoZWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTczNDg3ODQsImV4cCI6MjA3MjkyNDc4NH0.Ila31HPTEg_807nA2x6bGlTSCe9270es-rT1ghvZmJA';
 
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const { createClient } = supabase;
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Dashboard listo y cargado.');
@@ -35,7 +36,7 @@ window.charts = {};
 
 async function loadInitialData() {
     console.log("Fetching initial data from Supabase...");
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
         .from('sensorReadings')
         .select()
         .order('timestamp', { ascending: false })
@@ -81,7 +82,7 @@ function processNewData(data) {
 
 function subscribeToChanges() {
     console.log("Subscribing to real-time changes...");
-    supabase.channel('sensor_readings')
+    supabaseClient.channel('sensor_readings')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sensorReadings' }, payload => {
             console.log('New data received:', payload.new);
             // Añadir el nuevo dato al set de datos y reprocesar
